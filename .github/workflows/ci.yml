@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md']
   pull_request:
     branches: [main]
 
@@ -17,8 +18,34 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # The jobs below are required checks. A workflow skipped by a path filter would
+  # leave them pending forever, but a job skipped by a condition counts as passed.
+  changes:
+    name: Detect code changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Look for changes outside Markdown
+        id: diff
+        if: github.event_name == 'pull_request'
+        run: |
+          # HEAD is the pull request's merge commit, so its first parent is the base.
+          if git diff --quiet HEAD^1 HEAD -- . ':(exclude,glob)**/*.md'; then
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
   checks:
     name: Format, lint, and test (SQLite)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -47,6 +74,8 @@ jobs:
 
   postgres:
     name: Migrations and server (PostgreSQL)
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     services:
@@ -101,6 +130,8 @@ jobs:
 
   audit:
     name: Dependency audit
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.code != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

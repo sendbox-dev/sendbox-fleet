@@ -144,7 +144,8 @@ docker rm -f sendbox-fleet-pg-test
 
 CI runs formatting, Clippy, and tests on SQLite; the migration and API tests
 plus a start, probe, and graceful-stop run of the server on PostgreSQL; and
-`cargo audit`.
+`cargo audit`. On a pull request that changes only Markdown, a short job detects
+that and the three required checks are skipped, which branch protection accepts.
 
 ## Logs
 
