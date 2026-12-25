@@ -1,0 +1,43 @@
+[package]
+name = "fleet-substrate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+description = "Optional adapter that applies sendbox-fleet governance to Agent Substrate egress."
+
+[[bin]]
+name = "sendbox-fleet-substrate"
+path = "src/main.rs"
+
+[dependencies]
+clap.workspace = true
+envoy-types.workspace = true
+fleet-server.workspace = true
+reqwest.workspace = true
+rustls.workspace = true
+sendbox-governance.workspace = true
+sendbox-security.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["macros", "net", "rt-multi-thread", "signal"] }
+tokio-rustls.workspace = true
+tokio-stream.workspace = true
+tonic = { workspace = true, features = ["router", "tls-connect-info", "transport"] }
+tracing.workspace = true
+tracing-subscriber.workspace = true
+x509-parser.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+actix-web.workspace = true
+rcgen.workspace = true
+tempfile.workspace = true
+tonic = { workspace = true, features = ["tls-ring"] }
+
+[lints]
+workspace = true

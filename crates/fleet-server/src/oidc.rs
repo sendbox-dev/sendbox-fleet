@@ -127,7 +127,7 @@ pub struct OidcConfig {
 }
 
 /// `https://`, or `http://` to a loopback host for local testing.
-pub(crate) fn trusted_url(value: &str) -> Option<reqwest::Url> {
+pub fn trusted_url(value: &str) -> Option<reqwest::Url> {
     let url = reqwest::Url::parse(value).ok()?;
     let loopback = match url.host() {
         Some(url::Host::Domain(host)) => host.eq_ignore_ascii_case("localhost"),

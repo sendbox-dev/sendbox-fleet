@@ -52,6 +52,10 @@ flowchart LR
     fleet --> db
 ```
 
+The optional [Agent Substrate adapter](substrate.md) is another worker: a
+separate process that calls the same API for actors behind Substrate's egress
+gateway.
+
 ## Trust boundaries
 
 1. **Workload to host broker.** The agent VM is untrusted. It never receives
@@ -70,6 +74,12 @@ flowchart LR
 4. **Fleet to database.** The database stores identifiers, digests, signed
    profile bytes, and audit evidence. It stores no credentials, tokens,
    authorization headers, or request bodies; there are no columns for them.
+
+5. **Substrate gateway to adapter.** Only with the
+   [Agent Substrate adapter](substrate.md). The gateway authenticates actors
+   and injects credentials, so the adapter belongs to the gateway's trust
+   zone. It accepts only the gateway's SPIFFE identity over mutual TLS, passes
+   only method, path, and service to the fleet, and can only refuse requests.
 
 ## Authentication is separate from authorization
 
@@ -264,6 +274,16 @@ crates/fleet-server/src/
   problem.rs       RFC 9457 problem responses
   auth.rs          bearer middleware, service-token and identity-provider authenticators
   routes/          health probes and the /v1 API
+crates/fleet-substrate/src/   optional Agent Substrate adapter
+  main.rs          process entry: serve, or `--check`
+  config.rs        configuration file
+  tls.rs           mutual TLS with reloaded certificates
+  extproc.rs       Envoy external processing messages
+  actor.rs, host.rs   actor identities, destination hosts and patterns
+  policy.rs        verified profile and local decisions
+  governor.rs      sessions, grants, and fleet decisions per actor
+  client.rs        fleet API client
+  server.rs        serving, maintenance, graceful shutdown
 migrations/{postgres,sqlite}/
 deploy/postgres/roles.sql   least-privilege owner and runtime roles
 ```

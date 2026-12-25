@@ -69,6 +69,10 @@ invariants, CI, and these documents. Increment 2 then delivered:
   per-peer rate limits, Prometheus metrics on a separate listener, size and
   daily log rotation, and [deployment](deployment.md) guidance for TLS,
   identity providers, anchoring, metrics, and backups.
+- **Agent Substrate** (optional,
+  [sendbox-dev/sendbox-fleet#7](https://github.com/sendbox-dev/sendbox-fleet/issues/7)).
+  An [adapter](substrate.md) that Substrate's egress gateway calls, so the
+  fleet governs actors in gVisor sandboxes and Cloud Hypervisor microVMs.
 - **Dependencies.** Rust 1.100.0 and sqlx 0.9, which removed the unused
   `rsa` advisory exception.
 
@@ -85,9 +89,14 @@ invariants, CI, and these documents. Increment 2 then delivered:
    contract pin includes
    [sendbox-dev/sendbox#101](https://github.com/sendbox-dev/sendbox/pull/101).
    It affects only nightly builds, and this service builds on stable.
+4. **Live Agent Substrate run.** Run the adapter behind a real gateway with
+   both sandbox classes. The hook it uses is experimental in Substrate, so
+   check it again on every Substrate upgrade.
 
 ## Non-goals
 
 Kubernetes or fleet scheduling, universal TLS interception, formal policy
 verification, and replacing SendBox isolation providers (as in the issue).
-The service never stores or forwards provider credentials.
+The service never stores or forwards provider credentials. The Agent Substrate
+adapter does neither: Substrate schedules actors, isolates them, and injects
+their credentials.

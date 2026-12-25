@@ -123,37 +123,42 @@ impl ProfileTrust {
             )));
         }
         let text = std::str::from_utf8(&bytes).map_err(|_| invalid("must be UTF-8".to_owned()))?;
-        let trust: Self =
-            serde_yaml_ng::from_str(text).map_err(|error| invalid(error.to_string()))?;
-        let fingerprints = trust
+        serde_yaml_ng::from_str::<Self>(text)
+            .map_err(|error| error.to_string())
+            .and_then(Self::into_store)
+            .map_err(invalid)
+    }
+
+    /// Validates the signer set and builds a store that requires `threshold`
+    /// distinct, valid signers.
+    pub fn into_store(self) -> Result<sendbox_security::provenance::TrustStore, String> {
+        let fingerprints = self
             .signers
             .iter()
             .map(|signer| signer.fingerprint.as_str())
             .collect::<std::collections::BTreeSet<_>>();
-        if trust.signers.is_empty()
-            || trust.signers.len() > MAX_TRUSTED_SIGNERS
-            || fingerprints.len() != trust.signers.len()
+        if self.signers.is_empty()
+            || self.signers.len() > MAX_TRUSTED_SIGNERS
+            || fingerprints.len() != self.signers.len()
         {
-            return Err(invalid(format!(
+            return Err(format!(
                 "signers must list 1 to {MAX_TRUSTED_SIGNERS} distinct identities"
-            )));
-        }
-        if trust.threshold == 0 || trust.threshold > trust.signers.len() {
-            return Err(invalid(
-                "threshold must be between 1 and the number of signers".to_owned(),
             ));
+        }
+        if self.threshold == 0 || self.threshold > self.signers.len() {
+            return Err("threshold must be between 1 and the number of signers".to_owned());
         }
         let mut store = sendbox_security::provenance::TrustStore::new(
             sendbox_security::provenance::TrustPolicy {
                 allow_unsigned: false,
-                threshold: trust.threshold,
+                threshold: self.threshold,
                 required_signers: std::collections::BTreeSet::new(),
             },
         );
-        for signer in trust.signers {
+        for signer in self.signers {
             store
                 .add_identity(signer)
-                .map_err(|error| invalid(format!("signer: {error}")))?;
+                .map_err(|error| format!("signer: {error}"))?;
         }
         Ok(store)
     }

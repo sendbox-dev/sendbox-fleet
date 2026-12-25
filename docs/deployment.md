@@ -211,6 +211,11 @@ they reach `FLEET_LOG_MAX_BYTES` (100 MiB), and are pruned after
 `FLEET_LOG_RETENTION_DAYS`. In containers, ship stdout and keep the volume
 small. See [development.md](development.md#logs).
 
+## Agent Substrate
+
+To govern Agent Substrate actors as well, deploy the separate
+[`sendbox-fleet-substrate` adapter](substrate.md).
+
 ## Backups and restore
 
 - **PostgreSQL**: `pg_dump --format=custom sendbox_fleet` on a schedule, or
