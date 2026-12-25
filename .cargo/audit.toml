@@ -9,4 +9,10 @@ ignore = [
     # development and tests, on files the service creates itself; production
     # uses PostgreSQL. Remove when an sqlx release allows libsqlite3-sys 0.39.
     "RUSTSEC-2026-0459",
+    # curve25519-dalek 4.1.3 computes wrong results in its AVX-512 backend. That
+    # backend only compiles on a nightly toolchain, and rust-toolchain.toml and
+    # the Dockerfile pin stable, so it is never built here. The fix (5.1.0) needs
+    # ed25519-dalek 3, which arrives through sendbox-security. Remove when the
+    # contract pin includes sendbox-dev/sendbox#101.
+    "RUSTSEC-2026-0620",
 ]
