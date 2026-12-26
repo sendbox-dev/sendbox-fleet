@@ -1,7 +1,8 @@
 # Threat model
 
-Scope: the shared governance service in this repository and its interfaces to
-SendBox hosts, people, and its database. The SendBox VM boundary, host broker,
+Scope: the shared governance service in this repository, its interfaces to
+SendBox hosts, people, and its database, and the optional
+[Agent Substrate adapter](substrate.md). The SendBox VM boundary, host broker,
 and increment-1 local authority are covered in the sendbox repository.
 
 Status column: **implemented** means implemented and tested here;
@@ -17,7 +18,8 @@ Status column: **implemented** means implemented and tested here;
 - Availability of authorization for running sessions.
 
 Provider credentials are **not** an asset of this service: they stay in the
-SendBox host broker and never reach the fleet.
+SendBox host broker and never reach the fleet. The Agent Substrate adapter,
+where deployed, does receive them from Substrate's gateway (T17).
 
 ## Actors
 
@@ -29,6 +31,8 @@ SendBox host broker and never reach the fleet.
 | Service host administrator (`sendbox-fleet admin`) | Issues tokens and creates principals; equivalent to database access |
 | Workload (agent inside a VM) | Untrusted; never talks to the fleet directly |
 | Network attacker | Untrusted |
+| Substrate egress gateway (adapter only) | Trusted to name actors and to block what the adapter refuses |
+| Substrate adapter (adapter only) | A worker; also trusted with the credentials in the requests it is shown |
 | Database administrator | Can bypass application controls; mitigated by evidence anchoring |
 | Identity provider in `FLEET_OIDC_CONFIG` | Trusted to name principals under its own prefix, within its audience and required claims; nothing else |
 
@@ -52,6 +56,9 @@ SendBox host broker and never reach the fleet.
 | T14 | Forged or misdirected identity-provider token | Exact issuer match against an operator-written list (HTTPS, or HTTP to loopback for tests), audience required, keys only from that issuer's JWKS (no `jku`, `x5u`, or embedded keys, no `none` or HMAC algorithms, `crit` refused), per-issuer algorithm allowlist, required claims (for example `repository_owner`), verified email, unique principal prefixes, kind bound to the issuer; auto-provisioned principals get no roles | Implemented (tested) |
 | T15 | Rate-limit bypass or lockout behind a proxy | The failure limit keys on the TCP peer and ignores `X-Forwarded-For`; deployment guidance to limit per client at the proxy | Documented |
 | T16 | Metrics leak identities | Metrics on a separate listener, labels limited to status classes and decision codes | Implemented (tested) |
+| T17 | The Substrate adapter leaks an injected provider credential | Separate process from the fleet; reads only method, scheme, host, and path; no message is logged, stored, or forwarded; only the gateway's SPIFFE identity may connect, over TLS 1.3 | Implemented (tested) |
+| T18 | An actor avoids the Substrate adapter or poses as another actor | Identity comes only from the gateway's verified attribute, and missing or conflicting values are refused; repeated pseudo-headers, IP literals, and encoded paths are refused; the gateway blocks when the adapter fails; TLS passthrough bypasses the hook and must stay off for providers ([limits](substrate.md#what-it-does-not-enforce)) | Implemented (tested) and documented |
+| T19 | A compromised fleet serves a permissive profile to the Substrate adapter | The adapter verifies signatures against its own signer list and refuses revisions below its `minimum_revision` | Implemented (tested) |
 
 ## Known accepted risks
 
