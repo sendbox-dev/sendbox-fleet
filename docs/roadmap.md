@@ -85,11 +85,7 @@ invariants, CI, and these documents. Increment 2 then delivered:
 2. **`RUSTSEC-2026-0459`.** Drop the exception in `.cargo/audit.toml` once an
    sqlx release allows libsqlite3-sys 0.39. It affects only SQLite, which
    production does not use.
-3. **`RUSTSEC-2026-0620`.** Drop the exception in `.cargo/audit.toml` once the
-   contract pin includes
-   [sendbox-dev/sendbox#101](https://github.com/sendbox-dev/sendbox/pull/101).
-   It affects only nightly builds, and this service builds on stable.
-4. **Live Agent Substrate run.** Run the adapter behind a real gateway with
+3. **Live Agent Substrate run.** Run the adapter behind a real gateway with
    both sandbox classes. The hook it uses is experimental in Substrate, so
    check it again on every Substrate upgrade.
 
